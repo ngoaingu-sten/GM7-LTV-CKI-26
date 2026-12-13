@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grade 7 English Quiz · Code 171</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#24124d;--purple:#7b2ff7;--pink:#f9368b;--green:#12a150;--red:#e5263c}
+html,body{min-height:100%}
+body{font-family:ui-rounded,"SF Pro Rounded",Nunito,"Segoe UI",system-ui,Roboto,sans-serif;color:var(--ink);
+  background:linear-gradient(135deg,#7b2ff7,#f9368b 45%,#ff8a1f 75%,#ffc83d);background-attachment:fixed;background-size:100% 100%;line-height:1.45}
+.screen{display:none;max-width:980px;margin:0 auto;padding:16px}
+.screen.on{display:block}
+u{text-decoration-thickness:2px;text-underline-offset:3px}
+button{font:inherit;cursor:pointer;border:0}
+button:focus-visible,input:focus-visible{outline:4px solid #00d4ff;outline-offset:2px}
+.card{background:#fff;border-radius:24px;box-shadow:0 10px 0 rgba(36,18,77,.18),0 20px 40px rgba(36,18,77,.2)}
+.btn{background:var(--purple);color:#fff;font-weight:800;font-size:1.15rem;padding:14px 34px;border-radius:16px;box-shadow:0 6px 0 #4b12a8}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #4b12a8}
+
+/* start */
+#start{min-height:100vh;align-items:center;justify-content:center}
+#start.on{display:flex}
+.hero{width:min(520px,100%);padding:34px 28px;text-align:center}
+.logo{font-size:4rem;animation:bob 2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-10px) rotate(6deg)}}
+h1{font-size:2.1rem;line-height:1.15;background:linear-gradient(90deg,var(--purple),var(--pink),#ff7a00);-webkit-background-clip:text;background-clip:text;color:transparent;margin:6px 0}
+.chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0 22px}
+.chip{background:#f1e9ff;border-radius:99px;padding:6px 14px;font-weight:700;font-size:.9rem}
+label{display:block;font-weight:800;margin-bottom:8px;text-align:left}
+input{width:100%;font:inherit;font-size:1.2rem;padding:14px 16px;border:3px solid #d9c8ff;border-radius:16px;color:var(--ink)}
+input.bad{border-color:var(--red);animation:shake .35s}
+.err{color:var(--red);font-weight:700;min-height:1.6em;text-align:left;margin:4px 0 8px}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+
+/* quiz */
+.top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:#fff;font-weight:800;margin-bottom:10px}
+.pill{background:rgba(36,18,77,.55);padding:7px 14px;border-radius:99px;color:#fff;font-weight:800}
+.grow{flex:1}
+.bar{height:14px;background:rgba(255,255,255,.4);border-radius:99px;overflow:hidden;margin-bottom:14px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#00e5a0,#00d4ff);border-radius:99px;transition:width .4s}
+.instr{color:#fff;font-weight:800;background:rgba(36,18,77,.55);border-radius:14px;padding:10px 14px;margin-bottom:12px;font-size:.95rem}
+.passage{padding:18px 22px;margin-bottom:16px;max-height:38vh;overflow:auto;border:4px solid #00c2ff;font-size:1.02rem}
+.passage h3{text-align:center;color:var(--purple);margin-bottom:8px}
+.passage p{margin-bottom:8px;text-indent:1.6em}
+.passage ul{padding-left:20px}
+.passage li{margin-bottom:5px}
+.gap{display:inline-block;background:#eee6ff;border-radius:8px;padding:0 6px;font-weight:700;white-space:nowrap}
+.gap.now{background:#ffd60a;box-shadow:0 0 0 3px #ff8a1f}
+.qcard{padding:24px 22px;text-align:center;font-size:1.35rem;font-weight:700;margin-bottom:18px}
+.qnum{font-size:.85rem;color:var(--pink);font-weight:900;text-transform:uppercase;display:block;margin-bottom:6px}
+.qcard .dlg{display:block;text-align:left;margin:4px auto;max-width:720px}
+.prompt{display:block;margin-top:10px;color:var(--purple)}
+.sign{display:inline-block;border:4px solid var(--ink);border-radius:12px;padding:14px 28px;margin-top:14px;background:#fff8d6;font-size:1.25rem}
+.sign.oval{border-radius:50%;padding:24px 44px;font-style:italic}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;color:#fff;font-weight:800;font-size:1.15rem;padding:18px;border-radius:20px;min-height:84px;box-shadow:0 7px 0 rgba(0,0,0,.25);transition:transform .12s,opacity .2s;overflow-wrap:anywhere}
+.opt b{flex:none;width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.28);display:grid;place-items:center}
+.opt:nth-child(1){background:#1368ce}.opt:nth-child(2){background:#0f8f7e}
+.opt:nth-child(3){background:#d96a00}.opt:nth-child(4){background:#c2286f}
+.opt:not(:disabled):hover{transform:translateY(-3px)}
+.opt:disabled{cursor:default}
+.opt.dim{opacity:.35}
+.opt.right{background:var(--green);outline:5px solid #fff;animation:pop .4s}
+.opt.wrong{background:var(--red);outline:5px solid #fff;animation:shake .35s}
+@keyframes pop{50%{transform:scale(1.04)}}
+.fb{margin-top:18px;padding:18px 22px;border:5px solid;scroll-margin:12px}
+.fb.ok{border-color:var(--green);text-align:center}
+.fb.no{border-color:var(--red)}
+.fb h2{font-size:1.6rem}
+.fb.ok h2{color:var(--green)}.fb.no h2{color:var(--red)}
+.fb p{margin:8px 0 14px;font-size:1.08rem}
+.fb .btn{display:block;margin:0 auto}
+
+/* results */
+.res{padding:28px 22px;text-align:center;margin-bottom:18px}
+.ring{width:170px;height:170px;border-radius:50%;margin:16px auto;display:grid;place-items:center}
+.ring div{width:132px;height:132px;border-radius:50%;background:#fff;display:grid;place-content:center;font-size:2.3rem;font-weight:900}
+.stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:20px}
+.stat{border-radius:16px;padding:10px 20px;color:#fff;font-weight:800;min-width:120px}
+.stat strong{display:block;font-size:1.6rem}
+#sname{overflow-wrap:anywhere}
+.rv{padding:18px 20px;margin-bottom:14px;border-left:10px solid var(--red)}
+.rv .q{font-weight:800;margin-bottom:10px}
+.rv .q .dlg{display:block}
+.rv .a{border-radius:10px;padding:8px 12px;margin-bottom:6px}
+.rv .you{background:#ffe3e6}.rv .cor{background:#dcf7e7}
+.rv .why{background:#fff6d6;border-radius:10px;padding:8px 12px}
+.rv details{margin-bottom:8px}
+.rv summary{cursor:pointer;font-weight:700;color:var(--purple)}
+.rv details .passage{margin:8px 0 0}
+.head{color:#fff;margin:6px 0 12px}
+.confetti{position:fixed;top:-12px;width:10px;height:14px;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+@media(max-width:620px){.opts{grid-template-columns:1fr}.opt{min-height:64px}.qcard{font-size:1.15rem}h1{font-size:1.7rem}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<main id="start" class="screen on">
+  <form class="card hero" id="form" novalidate>
+    <div class="logo" aria-hidden="true">🚀</div>
+    <h1>Grade 7 English Challenge</h1>
+    <div>First End-of-Term Examination · Code 171</div>
+    <div class="chips"><span class="chip">📝 40 questions</span><span class="chip">🔊 Sound on</span><span class="chip">🔥 Build a streak</span></div>
+    <label for="name">Your name</label>
+    <input id="name" maxlength="40" placeholder="Type your full name" autocomplete="off">
+    <div class="err" id="err" role="alert"></div>
+    <button class="btn" type="submit">Start Quiz ▶</button>
+  </form>
+</main>
+
+<main id="quiz" class="screen">
+  <div class="top">
+    <span class="pill" id="who"></span><span class="pill" id="count"></span><span class="grow"></span>
+    <span class="pill" id="streak"></span><span class="pill" id="score"></span>
+    <button class="pill" id="mute" aria-label="Toggle sound">🔊</button>
+  </div>
+  <div class="bar"><i id="prog"></i></div>
+  <div class="instr" id="instr"></div>
+  <div class="card passage" id="passage"></div>
+  <div class="card qcard" id="question"></div>
+  <div class="opts" id="opts"></div>
+  <div id="feedback" aria-live="polite"></div>
+</main>
+
+<main id="end" class="screen">
+  <div class="card res">
+    <h1 id="title"></h1>
+    <div style="font-size:1.25rem">Student: <strong id="sname"></strong></div>
+    <div class="ring" id="ring"><div id="pct"></div></div>
+    <div class="stats">
+      <div class="stat" style="background:#12a150"><strong id="nright"></strong>Correct</div>
+      <div class="stat" style="background:#e5263c"><strong id="nwrong"></strong>Incorrect</div>
+      <div class="stat" style="background:#7b2ff7"><strong id="mark"></strong>Score / 10</div>
+      <div class="stat" style="background:#d96a00"><strong id="best"></strong>Best streak</div>
+    </div>
+    <button class="btn" id="again">↻ Play Again</button>
+  </div>
+  <h2 class="head" id="rvhead"></h2>
+  <div id="review"></div>
+</main>
+
+<script>
+"use strict";
+/* ---------- instructions & reading texts ---------- */
+const I = {
+  pron:"Choose the word whose underlined part is pronounced differently from the other three.",
+  stress:"Choose the word that differs from the other three in the position of primary stress.",
+  gram:"Choose the correct answer.",
+  ann:"Read the announcement and choose the option that best fits each numbered blank.",
+  cloze:"Read the passage and choose the word or phrase that best fits each numbered blank.",
+  sign:"Read the sign or notice and choose the correct answer.",
+  read:"Read the passage and choose the correct answer.",
+  syn:"Choose the word CLOSEST in meaning to the underlined word.",
+  ant:"Choose the word OPPOSITE in meaning to the underlined word.",
+  rew:"Choose the sentence that has a similar meaning to the first one, beginning with the given word(s).",
+  prompt:"Choose the correct complete sentence using the prompts given.",
+  ask:"Choose the correct question for the underlined part."
+};
+const g = n => `<span class="gap" data-g="${n}">(${n}) ___</span>`;
+const P = {
+  ann:`<h3>Health tips for teens</h3><ul>
+  <li>Eat less salt and sugar. They put us at the risk of heart disease.</li>
+  <li>Drink enough water, about one and a half litres a day. Make sure that the water you are drinking is safe. Unsafe water can lead ${g(14)} many kinds of diseases.</li>
+  <li>Do more physical activities like sport and housework. It helps you keep fit and active.</li>
+  <li>Reduce sitting and screen time. Stand up every hour and ${g(15)} some simple exercise or walk around. Exercise your eyes too.</li>
+  <li>Get seven to eight hours of good sleep each night. This helps both your mind ${g(16)} body work well.</li>
+  <li>Handwash ${g(17)} with soap and water. Clean hands can prevent the spread of many ${g(18)}.</li></ul>`,
+  music:`<p>Listening to music offers ${g(19)} benefits.</p>
+  <p>First and foremost, music improves our mood. Whether you are feeling tired, sad, or stressed, listening to your favorite songs can make you feel at ease. What is more, music can help reduce stress and anxiety. People believe that relaxing melodies calm ${g(20)} minds and bodies. When you are under stress, listening to gentle music can bring you peace. Nowadays, many people prefer ${g(21)} musical instruments as well. Instruments like the piano, guitar, violin, and drums allow people to be more creative. In addition, learning to play an instrument is a great way to connect with others who have the same ${g(22)}.</p>
+  <p>${g(23)}, music is not only good for our mental health but also helps us improve our social life.</p>`,
+  film:`<p><b><i>Bollywood</i></b>, which is the name of the film industry in Mumbai, India, makes almost 1,000 films each year. After making its first film in 1913, Bollywood made over 29,000 films. This is a much higher number than the USA and means <b><i><u>it</u></i></b> is the biggest film industry in the world. Most Indians like watching films better than any other free-time activity and ten million of them go to the cinema every day. Bollywood films tell romantic love stories, and singing and dancing are an important part of every film. Indian films are also popular outside India. Last year, Bollywood made over $500 million by selling its films to other countries.</p>
+  <p>Indian actors make more films each year than American actors in Hollywood, but they earn less money. This is why most Bollywood films only cost about $2 million to make. Producers never make a Hollywood film for under $5 million.</p>
+  <p>Most Bollywood actors are young. They work hard but only for a few years. Amitabh Bachchan, who some people say is India's greatest actor, is different. He was the star of more than 140 films during an acting career of almost 40 years.</p>`
+};
+
+/* ---------- 40 questions: [section, passage, question, [options], answerIndex, Vietnamese explanation] ---------- */
+const d = s => `<span class="dlg">${s}</span>`;
+const PR = "Which word has a different underlined sound?";
+const ST = "Which word has a different stress pattern?";
+const blank = n => `Choose the best option for blank (${n}).`;
+const Q = [
+["pron",0,PR,["p<u>ou</u>r","y<u>ou</u>rs","fl<u>ou</u>r","d<u>oo</u>r"],2,"“flour” /ˈflaʊə/ có phần gạch chân đọc là /aʊ/. Các từ pour, yours, door đọc là /ɔː/."],
+["pron",0,PR,["cou<u>gh</u>","enou<u>gh</u>","thou<u>gh</u>","lau<u>gh</u>"],2,"Trong “though” /ðəʊ/, “gh” là âm câm. Ở cough, enough, laugh, “gh” đọc là /f/."],
+["stress",0,ST,["heavy","morning","cousin","pronounce"],3,"“pronounce” /prəˈnaʊns/ nhấn âm 2. Ba từ còn lại nhấn âm 1."],
+["stress",0,ST,["compose","fiction","cartoon","donate"],1,"“fiction” /ˈfɪkʃn/ nhấn âm 1. compose, cartoon, donate (Anh-Anh: /dəʊˈneɪt/) nhấn âm 2."],
+["gram",0,"My parents ________ yoga every day. They only do it twice a week.",["are doing","don't do","doesn't do","do"],1,"Thói quen dùng thì hiện tại đơn. Họ chỉ tập 2 lần/tuần nên câu phải phủ định; chủ ngữ số nhiều “My parents” đi với “don't”."],
+["gram",0,d("Lan: “Would you like to join the clean-up event with us this weekend?”")+d("Trang: “________”")+d("Lan: “We'll start at 7 in the morning. We will give you all the necessary tools.”"),["You should recycle things to protect the environment.","Great! Can you tell me more?","Let me show you the way to live green!","Yes. Because you are a nature-lover."],1,"Lan mời tham gia, sau đó cung cấp thêm thông tin, nên Trang đã đồng ý và hỏi thêm chi tiết."],
+["gram",0,"They sometimes ________ used paper for notebooks then give the notebooks to poor children.",["exchange","donate","give","help"],0,"Cấu trúc “exchange A for B”: đổi A lấy B (đổi giấy cũ lấy vở)."],
+["gram",0,"Jeremy's house is full of amazing pieces of art. It is ________ an exhibition.",["like","as","similar","same"],0,"“be like + danh từ” = giống như. Nếu dùng similar phải là “similar to”, same phải là “the same as”."],
+["gram",0,d("Jim: “You should wash your hands before eating.”")+d("Tommy: “________”"),["That's right. I'll do it now.","Wow. How lucky!","You're welcome.","Not at all."],0,"Đáp lại lời khuyên bằng cách đồng tình và làm theo. “You're welcome” và “Not at all” dùng để đáp lời cảm ơn."],
+["gram",0,"Although he is a modern ________, his music sounds traditional and emotional.",["painter","puppeteer","actor","composer"],3,"Câu nói về “his music” nên chọn composer (nhà soạn nhạc)."],
+["gram",0,"Can you give me ________ chocolate please?",["a loaf of","a pinch of","a bar of","a teaspoon of"],2,"“a bar of chocolate” = một thanh sô-cô-la. loaf dùng cho bánh mì, pinch cho một nhúm muối/đường."],
+["gram",0,"Parents should wait for their children ________ the school gate ________ 3pm.",["at / in","in / at","on / in","at / at"],3,"Dùng “at” cho địa điểm cụ thể (at the school gate) và cho giờ (at 3pm)."],
+["gram",0,"My school offers special classes for ________ who learn faster than others.",["gifted students","school facilities","entrance exam","outdoor activities"],0,"“who” chỉ người, và người học nhanh hơn bạn khác là “gifted students” (học sinh năng khiếu)."],
+["ann","ann",blank(14),["to","of","from","among"],0,"“lead to” = dẫn đến, gây ra."],
+["ann","ann",blank(15),["play","do","make","study"],1,"Cụm từ cố định “do exercise” = tập thể dục."],
+["ann","ann",blank(16),["also","but","and","or"],2,"Cấu trúc “both … and …” = cả … và …"],
+["ann","ann",blank(17),["regularly","regular","irregular","irregularly"],0,"Cần trạng từ bổ nghĩa cho động từ “handwash”. “regularly” = thường xuyên; “irregularly” mang nghĩa ngược lại."],
+["ann","ann",blank(18),["health problem","tiredness","illness","diseases"],3,"Sau “many” là danh từ đếm được số nhiều: “diseases”."],
+["cloze","music",blank(19),["a lot of","lot of","much","little of"],0,"“a lot of” + danh từ số nhiều (benefits). “much” chỉ đi với danh từ không đếm được."],
+["cloze","music",blank(20),["us","our","we","ours"],1,"Trước danh từ (minds and bodies) cần tính từ sở hữu “our”."],
+["cloze","music",blank(21),["to playing","to play","play","played"],1,"“prefer + to V” hoặc “prefer + V-ing”, nên chọn “to play”."],
+["cloze","music",blank(22),["interest","creativity","talent","performance"],0,"“have the same interest” = có cùng sở thích."],
+["cloze","music",blank(23),["In conclusion","Although","However","To begin with"],0,"Đây là câu kết, tóm lại ý toàn bài nên dùng “In conclusion”."],
+["sign",0,`What does the sign say?<br><span class="sign">Children <u>under 10</u> may only<br>see this film with an adult</span>`,["Teenagers can go in here alone.","Only family can buy the cinema ticket.","This movie is only for children.","People must buy fewer than 10 tickets at once."],0,"Chỉ trẻ dưới 10 tuổi mới phải đi cùng người lớn. Thiếu niên (từ 13 tuổi) được vào một mình."],
+["sign",0,`Where can you find this sign?<br><span class="sign oval">CASH ONLY<br>When paying for sweets</span>`,["In a grocery store","Next to a post office","Near a bus stop","Opposite a bank"],0,"Biển ghi “chỉ nhận tiền mặt khi mua kẹo”, nên thường thấy ở cửa hàng tạp hóa."],
+["read","film","What is the main idea of the passage about Bollywood films?",["Bollywood is one of the biggest film industries in India.","Bollywood is the largest film industry in the world.","Bollywood only makes films for the local audience.","Bollywood actors earn more than Hollywood actors."],1,"Đoạn 1 nêu “it is the biggest film industry in the world” (ngành điện ảnh lớn nhất thế giới)."],
+["read","film","How many films does Bollywood produce each year?",["About 1,000 films","More than 140 films","Exactly 500 films","About 29,000 films"],0,"Bài viết: “makes almost 1,000 films each year”. 29.000 là tổng số phim từ trước đến nay."],
+["read","film","What does the word “<b><i><u>it</u></i></b>” refer to?",["Mumbai","Bollywood","The USA","India"],1,"“it” là ngành điện ảnh lớn nhất thế giới, tức Bollywood."],
+["read","film","Which statement about Bollywood is <b>NOT TRUE</b> according to the text?",["Indian actors make more films than American actors each year.","One Bollywood film always costs more than $5 million to make.","Actors and actresses often sing and dance in Bollywood films.","Indian films are well-known in countries outside India."],1,"Phần lớn phim Bollywood chỉ tốn khoảng 2 triệu đô. Mức từ 5 triệu đô trở lên là của phim Hollywood."],
+["read","film","What can be inferred about Indians' free-time activities from the passage?",["No other free-time activity is as popular as watching films among Indians.","Indians rarely go to cinemas with friends and prefer doing outdoor activities together.","Going to the cinema is not popular among young Indians.","Indians only watch films at home, not in cinemas because they want to save money."],0,"Bài viết: người Ấn thích xem phim hơn mọi hoạt động giải trí khác."],
+["syn",0,"A hobby can help you <b><u>develop</u></b> new skills and become a more interesting person.",["decrease","stop","grow","end"],2,"“develop” (phát triển) gần nghĩa nhất với “grow”."],
+["ant",0,"Unfortunately, children in some areas still have to use <b><u>contaminated</u></b> water day by day.",["fresh","polluted","dirty","poisoned"],0,"“contaminated” = bị ô nhiễm, trái nghĩa với “fresh” (sạch). Ba từ còn lại gần nghĩa với nó."],
+["rew",0,"Her public image is not the same as the real person.<span class='prompt'>⇒ Her public image is quite …</span>",["Her public image is quite different from the real person.","Her public image is quite different as the real person.","Her public image is quite the same as the real person.","Her public image is quite like the real person."],0,"“not the same as” = “different from” (khác với)."],
+["rew",0,"Let's pay a visit to The Huc Bridge!<span class='prompt'>⇒ Why …?</span>",["Why don't we paying a visit to The Huc Bridge?","Why not we pay a visit to The Huc Bridge?","Why don't we pay a visit to The Huc Bridge?","Why we don't pay a visit to The Huc Bridge?"],2,"Lời đề nghị: “Let's + V” = “Why don't we + V?”"],
+["rew",0,"How much is a kilo of beef?<span class='prompt'>⇒ What …?</span>",["What price is of a kilo of beef?","What is the price of a kilo of beef?","What does a kilo of beef price?","What is a kilo of beef cost?"],1,"Hỏi giá: “How much is …?” = “What is the price of …?”"],
+["rew",0,"If you leave now, you will not be late for school.<span class='prompt'>⇒ Unless …</span>",["Unless you don't leave now, you will be late for school.","Unless you leave now, you will not be late for school.","Unless you will leave now, you are late for school.","Unless you leave now, you will be late for school."],3,"“Unless” = “If … not”. Mệnh đề Unless ở dạng khẳng định, hiện tại đơn; mệnh đề chính: will + V."],
+["prompt",0,"Many students / Viet Nam / take part / online learning / 2019.",["Many students in Viet Nam take part on online learning in 2019.","Many students in Viet Nam took part in online learning in 2019.","Many students at Viet Nam took part in online learning on 2019.","Many students in Viet Nam have taken part in online learning in 2019."],1,"“in 2019” là quá khứ nên dùng quá khứ đơn “took”. Cụm “take part in”; dùng “in” cho quốc gia và năm."],
+["prompt",0,"Thomas / enjoy / eat / burgers and chips / friends / home.",["Thomas enjoys to eat burgers and chips with his friends at home.","Thomas enjoy eating burgers and chips with his friends at home.","Thomas enjoys eating burgers and chips with his friends at home.","Thomas enjoys eating burgers and chips for his friends on home."],2,"Chủ ngữ số ít: “enjoys”; sau enjoy dùng V-ing; “with his friends”, “at home”."],
+["ask",0,"We can make the broth <b><u>by stewing bones for several hours</u></b>.",["How can we make the broth?","What can we make the broth?","How long can we make the broth?","How we can make the broth?"],0,"Phần gạch chân chỉ cách thức nên hỏi bằng “How”, đảo “can” lên trước chủ ngữ."],
+["ask",0,"Joanna needs <b><u>some</u></b> flour to make a cake.",["How many flour does Joanna need to make a cake?","How much flour does Joanna need to make a cake?","How much flour does Joanna needs to make a cake?","What flour does Joanna need to make a cake?"],1,"Hỏi số lượng danh từ không đếm được (flour): “How much”. Sau “does” dùng động từ nguyên mẫu “need”."]
+];
+
+/* ---------- sound (Web Audio API) ---------- */
+let ctx, muted = false;
+function audio(){
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if(!AC) return null;
+  if(!ctx) ctx = new AC();
+  if(ctx.state === "suspended") ctx.resume();
+  return ctx;
+}
+function tone(freq, at, dur, type, vol){
+  const c = audio(); if(!c || muted) return;
+  const o = c.createOscillator(), v = c.createGain(), t = c.currentTime + at;
+  o.type = type; o.frequency.value = freq;
+  v.gain.setValueAtTime(0.0001, t);
+  v.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+  v.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(v); v.connect(c.destination);
+  o.start(t); o.stop(t + dur + 0.02);
+}
+const sndRight = () => [523,659,784,1047].forEach((f,i)=>tone(f,i*.08,.22,"triangle",.25));
+const sndWrong = () => { tone(220,0,.22,"sawtooth",.18); tone(147,.18,.38,"sawtooth",.18); };
+const sndEnd = () => [523,523,523,698,880,1047].forEach((f,i)=>tone(f,i*.13,.3,"square",.1));
+
+/* ---------- game ---------- */
+const $ = id => document.getElementById(id);
+const L = "ABCD";
+let player = "", idx = 0, right = 0, points = 0, streak = 0, best = 0, wrong = [], done = false, timer;
+
+function show(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on", s.id===id));
+  window.scrollTo(0,0);
+}
+function start(){
+  clearTimeout(timer);
+  idx = right = points = streak = best = 0; wrong = [];
+  $("who").textContent = "👤 " + player;
+  show("quiz"); render();
+}
+function stats(){
+  $("score").textContent = "⭐ " + points;
+  $("streak").textContent = "🔥 " + streak;
+}
+function render(){
+  const [sec,pas,text,opts] = Q[idx];
+  done = false;
+  $("count").textContent = `${idx+1} / ${Q.length}`;
+  $("prog").style.width = (idx/Q.length*100) + "%";
+  $("instr").textContent = I[sec];
+  const box = $("passage");
+  box.style.display = pas ? "block" : "none";
+  if(box.dataset.key !== String(pas)){ box.innerHTML = pas ? P[pas] : ""; box.dataset.key = String(pas); box.scrollTop = 0; }
+  box.querySelectorAll(".gap").forEach(e=>e.classList.toggle("now", +e.dataset.g === idx+1));
+  $("question").innerHTML = `<span class="qnum">Question ${idx+1}</span>${text}`;
+  $("feedback").innerHTML = "";
+  $("opts").innerHTML = "";
+  opts.forEach((o,i)=>{
+    const b = document.createElement("button");
+    b.className = "opt"; b.type = "button";
+    b.innerHTML = `<b>${L[i]}</b><span>${o}</span>`;
+    b.onclick = ()=>answer(i);
+    $("opts").appendChild(b);
+  });
+  stats();
+  window.scrollTo(0,0);
+  const gap = box.querySelector(".gap.now");
+  if(gap) box.scrollTop += gap.getBoundingClientRect().top - box.getBoundingClientRect().top - box.clientHeight/2;
+}
+function answer(i){
+  if(done) return;
+  done = true;
+  const [,,, , ans, why] = Q[idx];
+  const ok = i === ans;
+  [...$("opts").children].forEach((b,n)=>{
+    b.disabled = true;
+    if(n===ans && (ok || n!==i)) b.classList.add("right");
+    else if(n===i) b.classList.add("wrong");
+    else b.classList.add("dim");
+  });
+  const fb = document.createElement("div");
+  fb.className = "card fb " + (ok ? "ok" : "no");
+  if(ok){
+    right++; streak++; best = Math.max(best,streak);
+    points += 100 + Math.min(streak-1,5)*20;
+    sndRight();
+    fb.innerHTML = "<h2>✅ Correct!</h2>";
+  }else{
+    streak = 0; wrong.push({n:idx, chosen:i});
+    sndWrong();
+    fb.innerHTML = `<h2>❌ Incorrect</h2><p lang="vi">💡 ${why}</p>`;
+  }
+  const next = document.createElement("button");
+  next.className = "btn"; next.type = "button";
+  next.textContent = idx === Q.length-1 ? "See Results 🏁" : "Next ➜";
+  next.onclick = advance;
+  if(!ok) fb.appendChild(next);
+  $("feedback").appendChild(fb);
+  stats();
+  $("prog").style.width = ((idx+1)/Q.length*100) + "%";
+  fb.scrollIntoView({behavior:"smooth", block:"nearest"});
+  if(ok) timer = setTimeout(advance, 1100);
+  else next.focus({preventScroll:true});
+}
+function advance(){
+  clearTimeout(timer);
+  if(!done) return;
+  idx++;
+  if(idx < Q.length) render(); else finish();
+}
+function finish(){
+  const pct = Math.round(right/Q.length*100);
+  $("title").textContent = pct>=90 ? "🏆 Outstanding!" : pct>=70 ? "🎉 Great job!" : pct>=50 ? "👍 Good effort!" : "💪 Keep practising!";
+  $("sname").textContent = player;
+  $("ring").style.background = `conic-gradient(#12a150 ${pct}%,#ffd9de 0)`;
+  $("pct").textContent = pct + "%";
+  $("nright").textContent = `${right}/${Q.length}`;
+  $("nwrong").textContent = wrong.length;
+  $("mark").textContent = +(right/Q.length*10).toFixed(2);
+  $("best").textContent = best;
+  $("rvhead").textContent = wrong.length ? `Review your mistakes (${wrong.length})` : "🌟 Perfect score! Nothing to review.";
+  $("review").innerHTML = wrong.map(({n,chosen})=>{
+    const [sec,pas,text,opts,ans,why] = Q[n];
+    const ctxt = pas ? `<details><summary>Show the reading text</summary><div class="card passage">${P[pas]}</div></details>` : "";
+    return `<article class="card rv"><span class="qnum">Question ${n+1}</span>
+      <div class="instr">${I[sec]}</div>${ctxt}<div class="q">${text}</div>
+      <div class="a you">❌ <b>Your answer:</b> ${L[chosen]}. ${opts[chosen]}</div>
+      <div class="a cor">✅ <b>Correct answer:</b> ${L[ans]}. ${opts[ans]}</div>
+      <div class="why" lang="vi">💡 ${why}</div></article>`;
+  }).join("");
+  show("end"); sndEnd();
+  if(pct>=50) confetti();
+}
+function confetti(){
+  const colors = ["#ffd60a","#00e5a0","#00d4ff","#f9368b","#7b2ff7","#fff"];
+  for(let i=0;i<90;i++){
+    const e = document.createElement("i");
+    e.className = "confetti";
+    e.style.cssText = `left:${Math.random()*100}vw;background:${colors[i%6]};animation-duration:${2+Math.random()*2}s;animation-delay:${Math.random()}s`;
+    document.body.appendChild(e);
+    setTimeout(()=>e.remove(), 5200);
+  }
+}
+
+$("form").onsubmit = e => {
+  e.preventDefault();
+  const v = $("name").value.trim();
+  if(!v){
+    $("err").textContent = "Please enter your name to start.";
+    $("name").classList.remove("bad"); void $("name").offsetWidth; $("name").classList.add("bad");
+    $("name").focus(); return;
+  }
+  player = v; audio(); start();
+};
+$("name").oninput = () => { $("err").textContent = ""; $("name").classList.remove("bad"); };
+$("mute").onclick = () => { muted = !muted; $("mute").textContent = muted ? "🔇" : "🔊"; };
+$("again").onclick = () => { $("name").value = player; show("start"); };
+document.addEventListener("keydown", e => {
+  if(!$("quiz").classList.contains("on") || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+  const k = e.key.toUpperCase();
+  const i = L.indexOf(k) >= 0 && k.length === 1 ? L.indexOf(k) : ["1","2","3","4"].indexOf(k);
+  if(i >= 0) answer(i);
+});
+</script>
+</body>
+</html>
